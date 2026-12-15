@@ -186,7 +186,7 @@ export function onkeyboardLayoutChanged() {
 
 export function onsceneChanged() { K616.applyConfig(); }
 export function onfirmwareColorChanged() { K616.applyConfig(); }
-export function onfwBrightnessChanged() { K616.applyConfig(); }
+export function onfwBrightnessChanged() { K616.applyBrightness(); }
 export function onfwSpeedChanged() { K616.applyConfig(); }
 
 export function oncaptureNowChanged() {
@@ -564,6 +564,24 @@ class K616Protocol {
 		const colorIndex = Math.max(0, COLOR_NAMES.indexOf(firmwareColor));
 
 		this.writeConfig(sceneEntry.id, colorIndex, intParam(fwBrightness, 4, 0, 4), intParam(fwSpeed, 2, 0, 4), false);
+	}
+
+	/**
+	 * Brightness applies to the global level byte, so it also works while the
+	 * keyboard is showing the per-key snapshot (game mode).
+	 */
+	applyBrightness() {
+		if (!writeEnabled) {
+			device.notify("Writes disabled", "Turn on 'Enable config writes' first (with a backup ready).", 1);
+			return;
+		}
+
+		if (this.perKeyActive) {
+			this.writeConfig(21, 0, intParam(fwBrightness, 4, 0, 4), intParam(fwSpeed, 2, 0, 4), true, true);
+			return;
+		}
+
+		this.applyConfig();
 	}
 
 	/**
