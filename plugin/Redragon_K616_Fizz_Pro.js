@@ -909,6 +909,7 @@ class K616Protocol {
 		buffer[1] = PROTOCOL.configWriteCommand; // write command
 		buffer[20] = sceneId === 21 ? 0x01 : 0x00; // per-key profile only in game mode
 		buffer[21] = sceneId;
+		buffer[22] = 0x20 + (brightness & 0x07); // global level (0x20-0x24), also scales per-key mode
 		buffer[78] = 0x5a;
 		buffer[79] = 0xa5;
 		buffer[PROTOCOL.colorBase + 2 * sceneId] = colorIndex;

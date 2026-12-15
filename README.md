@@ -47,7 +47,7 @@ Otros teclados con chip SinoWealth pueden compartir protocolo, pero no están pr
 | Keyboard layout | ISO (62) | ISO (62 teclas) o ANSI (61 teclas). | Ninguno: solo cambia el mapeo del canvas. |
 | Firmware Scene | Fixed on | Escena del hardware (1-20). | Bajo: 1 escritura por cambio. |
 | Scene Color | Azul | Color base de la escena (7 colores del firmware). | Bajo: 1 escritura por cambio. |
-| Brightness / Speed | 4 / 2 | Brillo y velocidad del firmware (0-4). | Bajo: 1 escritura por cambio. |
+| Brightness / Speed | 4 / 2 | Brillo y velocidad del firmware (0-4). El brillo también ajusta el nivel global, que escala el modo per-key. | Bajo: 1 escritura por cambio. |
 | Auto sync color from canvas | off | Sigue el color medio del canvas de SignalRGB. | Medio: escrituras repetidas (limitadas por estabilidad, intervalo y presupuesto). |
 | Exact color (palette block) | off | Escribe el RGB exacto en la paleta `b8`. | Medio: 2 escrituras por cambio. |
 | Capture canvas to per-key | off | Foto estática con color por tecla (bloque `bc`) y game mode. | Medio: 2 escrituras por captura. |
@@ -122,7 +122,7 @@ This plugin **writes to the keyboard flash memory**, which has limited write cyc
 | Keyboard layout | ISO (62) | ISO (62 keys) or ANSI (61 keys). | None: canvas mapping only. |
 | Firmware Scene | Fixed on | Hardware scene (1-20). | Low: 1 write per change. |
 | Scene Color | Blue | Base color for the scene (7 firmware colors). | Low: 1 write per change. |
-| Brightness / Speed | 4 / 2 | Firmware values (0-4). | Low: 1 write per change. |
+| Brightness / Speed | 4 / 2 | Firmware values (0-4). Brightness also sets the global level, which scales per-key mode. | Low: 1 write per change. |
 | Auto sync color from canvas | off | Follows the average canvas color. | Medium: repeated writes (limited by stability, interval and budget). |
 | Exact color (palette block) | off | Writes exact RGB into the `b8` palette. | Medium: 2 writes per change. |
 | Capture canvas to per-key | off | Static per-key snapshot (block `bc`) + game mode. | Medium: 2 writes per capture. |
