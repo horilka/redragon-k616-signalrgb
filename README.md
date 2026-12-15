@@ -23,7 +23,8 @@ Este plugin **escribe en la memoria flash** del teclado. La flash tiene un núme
 
 | Dispositivo | VID | PID | Estado |
 | --- | --- | --- | --- |
-| Redragon K616 Fizz Pro | `0x258a` | `0x0049` | 🧪 probado en Windows con layout ANSI |
+| Redragon K616 Fizz Pro ISO (62 teclas) | `0x258a` | `0x0049` | 🧪 probado en Windows |
+| Redragon K616 Fizz Pro ANSI (61 teclas) | `0x258a` | `0x0049` | 🧪 soportado, mapa del `Cfg.ini` oficial |
 
 Otros teclados con chip SinoWealth pueden compartir protocolo, pero no están probados.
 
@@ -40,6 +41,7 @@ Otros teclados con chip SinoWealth pueden compartir protocolo, pero no están pr
 | Parámetro | Por defecto | Qué hace |
 | --- | --- | --- |
 | Enable config writes | off | Interruptor maestro. Sin esto no se escribe nada. |
+| Keyboard layout | ISO (62) | ISO (62 teclas) o ANSI (61 teclas). |
 | Firmware Scene | Fixed on | Escena del hardware (1-20). |
 | Scene Color | Azul | Color base de la escena (7 colores del firmware). |
 | Brightness / Speed | 4 / 2 | Brillo y velocidad del firmware (0-4). |

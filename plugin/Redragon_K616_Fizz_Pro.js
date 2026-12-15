@@ -22,7 +22,7 @@ export function Name() { return "Redragon K616 Fizz Pro"; }export function Vendo
 export function ProductId() { return 0x0049; }
 export function Publisher() { return "Community"; }
 export function Documentation() { return "troubleshooting/sinowealth"; }
-export function Size() { return LAYOUT.size; }
+export function Size() { return LAYOUTS.ISO.size; }
 export function DefaultPosition() { return [10, 10]; }
 export function DefaultScale() { return 8.0; }
 export function DeviceType() { return "keyboard"; }
@@ -39,6 +39,7 @@ export function Validate(endpoint) {
 
 /* global
 writeEnabled:readonly
+keyboardLayout:readonly
 scene:readonly
 firmwareColor:readonly
 fwBrightness:readonly
@@ -59,6 +60,15 @@ export function ControllableParameters() {
 			description: "DANGER: allows writing the scene/color config to the keyboard flash. Leave off until you have a backup.",
 			type: "boolean",
 			default: "false"
+		},
+		{
+			property: "keyboardLayout",
+			group: "lighting",
+			label: "Keyboard layout",
+			description: "Physical layout. ISO = 62 keys (tall Enter, extra <> key); ANSI = 61 keys.",
+			type: "combobox",
+			values: ["ISO (62 keys)", "ANSI (61 keys)"],
+			default: "ISO (62 keys)"
 		},
 		{
 			property: "scene",
@@ -156,8 +166,11 @@ export function Shutdown() {
 	// Nothing to do: the keyboard keeps its last stored configuration.
 }
 
-export function onsceneChanged() { K616.applyConfig(); }
-export function onfirmwareColorChanged() { K616.applyConfig(); }
+export function onkeyboardLayoutChanged() {
+	K616.applyLayout();
+}
+
+export function onsceneChanged() { K616.applyConfig(); }export function onfirmwareColorChanged() { K616.applyConfig(); }
 export function onfwBrightnessChanged() { K616.applyConfig(); }
 export function onfwSpeedChanged() { K616.applyConfig(); }
 
@@ -240,11 +253,22 @@ function nearestColorIndex(rgb) {
  * this is experimental: report wrong keys and we adjust the map.
  * ---------------------------------------------------------------------- */
 const PER_KEY_LEDS = {
-	"Esc": 21, "1": 22, "2": 23, "3": 24, "4": 25, "5": 26, "6": 27, "7": 28, "8": 29, "9": 30, "0": 31, "-": 32, "=": 33, "Backspace": 34,
-	"Tab": 42, "Q": 43, "W": 44, "E": 45, "R": 46, "T": 47, "Y": 48, "U": 49, "I": 50, "O": 51, "P": 52, "[": 53, "]": 54, "\\": 55,
-	"CapsLock": 63, "A": 64, "S": 65, "D": 66, "F": 67, "G": 68, "H": 69, "J": 70, "K": 71, "L": 72, ";": 73, "'": 74, "Enter": 76,
-	"Left Shift": 84, "Z": 86, "X": 87, "C": 88, "V": 89, "B": 90, "N": 91, "M": 92, ",": 93, ".": 94, "/": 95, "Right Shift": 97,
-	"Left Ctrl": 105, "Win": 106, "Left Alt": 107, "Space": 110, "Right Alt": 113, "Fn": 114, "Menu": 115, "Right Ctrl": 118
+	// ISO Spanish (62 keys). Source: vendor Cfg.ini via FizzControl.
+	ISO: {
+		"Esc": 21, "1": 22, "2": 23, "3": 24, "4": 25, "5": 26, "6": 27, "7": 28, "8": 29, "9": 30, "0": 31, "-": 32, "=": 33, "Backspace": 34,
+		"Tab": 42, "Q": 43, "W": 44, "E": 45, "R": 46, "T": 47, "Y": 48, "U": 49, "I": 50, "O": 51, "P": 52, "[": 53, "]": 54, "Enter": 76,
+		"CapsLock": 63, "A": 64, "S": 65, "D": 66, "F": 67, "G": 68, "H": 69, "J": 70, "K": 71, "L": 72, "Ñ": 73, ";": 74, "'": 75,
+		"Left Shift": 84, "ISO_<": 85, "Z": 86, "X": 87, "C": 88, "V": 89, "B": 90, "N": 91, "M": 92, ",": 93, ".": 94, "/": 95, "Right Shift": 97,
+		"Left Ctrl": 105, "Win": 106, "Left Alt": 107, "Space": 110, "Right Alt": 113, "Fn": 114, "Menu": 115, "Right Ctrl": 118
+	},
+	// ANSI US (61 keys). Source: vendor Cfg.ini via the community gist.
+	ANSI: {
+		"Esc": 21, "1": 22, "2": 23, "3": 24, "4": 25, "5": 26, "6": 27, "7": 28, "8": 29, "9": 30, "0": 31, "-": 32, "=": 33, "Backspace": 34,
+		"Tab": 42, "Q": 43, "W": 44, "E": 45, "R": 46, "T": 47, "Y": 48, "U": 49, "I": 50, "O": 51, "P": 52, "[": 53, "]": 54, "\\": 55,
+		"CapsLock": 63, "A": 64, "S": 65, "D": 66, "F": 67, "G": 68, "H": 69, "J": 70, "K": 71, "L": 72, ";": 73, "'": 74, "Enter": 76,
+		"Left Shift": 84, "Z": 86, "X": 87, "C": 88, "V": 89, "B": 90, "N": 91, "M": 92, ",": 93, ".": 94, "/": 95, "Right Shift": 97,
+		"Left Ctrl": 105, "Win": 106, "Left Alt": 107, "Space": 110, "Right Alt": 113, "Fn": 114, "Menu": 115, "Right Ctrl": 118
+	}
 };
 
 const PER_KEY = {
@@ -287,29 +311,55 @@ const AUTO_SYNC = {
 };
 
 /* -------------------------------------------------------------------------
- * 60% layout (ANSI reference).
- * vLeds are PLACEHOLDERS (0..60) and must be calibrated against the real
- * physical LED indices.
+ * 60% layouts. ISO (62 keys, default) and ANSI (61 keys).
+ * vLeds are PLACEHOLDERS: per-key colors use PER_KEY_LEDS instead.
  * ---------------------------------------------------------------------- */
-const LAYOUT = {
-	vLedNames: [
-		"Esc", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "Backspace",
-		"Tab", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]", "\\",
-		"CapsLock", "A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'", "Enter",
-		"Left Shift", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "/", "Right Shift",
-		"Left Ctrl", "Win", "Left Alt", "Space", "Right Alt", "Fn", "Menu", "Right Ctrl"
-	],
-	vLedPositions: [
-		[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0], [9, 0], [10, 0], [11, 0], [12, 0], [13, 0],
-		[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1], [13, 1],
-		[0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [11, 2], [12, 2],
-		[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3],
-		[0, 4], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4]
-	],
-	// TODO: replace with the real LED indices after calibration.
-	vLeds: Array.from({ length: 61 }, (_, index) => index),
-	size: [14, 5],
+const LAYOUTS = {
+	ISO: {
+		vLedNames: [
+			"Esc", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "Backspace",
+			"Tab", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]", "Enter",
+			"CapsLock", "A", "S", "D", "F", "G", "H", "J", "K", "L", "Ñ", ";", "'",
+			"Left Shift", "ISO_<", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "/", "Right Shift",
+			"Left Ctrl", "Win", "Left Alt", "Space", "Right Alt", "Fn", "Menu", "Right Ctrl"
+		],
+		vLedPositions: [
+			[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0], [9, 0], [10, 0], [11, 0], [12, 0], [13, 0],
+			[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1], [13, 1],
+			[0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [11, 2], [12, 2],
+			[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3], [12, 3],
+			[0, 4], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4]
+		],
+		vLeds: Array.from({ length: 62 }, (_, index) => index),
+		size: [14, 5]
+	},
+	ANSI: {
+		vLedNames: [
+			"Esc", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "=", "Backspace",
+			"Tab", "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]", "\\",
+			"CapsLock", "A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'", "Enter",
+			"Left Shift", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "/", "Right Shift",
+			"Left Ctrl", "Win", "Left Alt", "Space", "Right Alt", "Fn", "Menu", "Right Ctrl"
+		],
+		vLedPositions: [
+			[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0], [9, 0], [10, 0], [11, 0], [12, 0], [13, 0],
+			[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [5, 1], [6, 1], [7, 1], [8, 1], [9, 1], [10, 1], [11, 1], [12, 1], [13, 1],
+			[0, 2], [1, 2], [2, 2], [3, 2], [4, 2], [5, 2], [6, 2], [7, 2], [8, 2], [9, 2], [10, 2], [11, 2], [12, 2],
+			[0, 3], [1, 3], [2, 3], [3, 3], [4, 3], [5, 3], [6, 3], [7, 3], [8, 3], [9, 3], [10, 3], [11, 3],
+			[0, 4], [1, 4], [2, 4], [3, 4], [4, 4], [5, 4], [6, 4], [7, 4]
+		],
+		vLeds: Array.from({ length: 61 }, (_, index) => index),
+		size: [14, 5]
+	}
 };
+
+function selectedLayoutName() {
+	return (typeof keyboardLayout !== "undefined" && String(keyboardLayout).startsWith("ANSI")) ? "ANSI" : "ISO";
+}
+
+function selectedLayout() {
+	return LAYOUTS[selectedLayoutName()];
+}
 
 class K616Protocol {
 	constructor() {
@@ -330,9 +380,8 @@ class K616Protocol {
 
 	Initialize() {
 		device.setName(Name());
-		device.setSize(LAYOUT.size);
 		device.setImageFromUrl(ImageUrl());
-		device.setControllableLeds(LAYOUT.vLedNames, LAYOUT.vLedPositions);
+		this.applyLayout();
 
 		this.writeCount = 0;
 		this.lastWriteAt = 0;
@@ -360,8 +409,15 @@ class K616Protocol {
 		}
 	}
 
-	findEndpoints() {
-		const endpoints = device.getHidEndpoints();
+	applyLayout() {
+		const layout = selectedLayout();
+
+		device.setSize(layout.size);
+		device.setControllableLeds(layout.vLedNames, layout.vLedPositions);
+		device.log(`K616: layout ${selectedLayoutName()} (${layout.vLedNames.length} keys).`);
+	}
+
+	findEndpoints() {		const endpoints = device.getHidEndpoints();
 
 		for (const endpoint of endpoints) {
 			device.log(
@@ -502,14 +558,14 @@ class K616Protocol {
 		let g = 0;
 		let b = 0;
 
-		for (const position of LAYOUT.vLedPositions) {
+		for (const position of selectedLayout().vLedPositions) {
 			const color = device.color(position[0], position[1]);
 			r += color[0];
 			g += color[1];
 			b += color[2];
 		}
 
-		const count = LAYOUT.vLedPositions.length;
+		const count = selectedLayout().vLedPositions.length;
 		const avg = [r / count, g / count, b / count];
 		const luminance = 0.2126 * avg[0] + 0.7152 * avg[1] + 0.0722 * avg[2];
 
@@ -626,14 +682,17 @@ class K616Protocol {
 
 		let mapped = 0;
 
-		for (let i = 0; i < LAYOUT.vLedNames.length; i++) {
-			const led = PER_KEY_LEDS[LAYOUT.vLedNames[i]];
+		const layout = selectedLayout();
+		const ledMap = PER_KEY_LEDS[selectedLayoutName()];
+
+		for (let i = 0; i < layout.vLedNames.length; i++) {
+			const led = ledMap[layout.vLedNames[i]];
 
 			if (led === undefined || led >= PER_KEY.ledCount) {
 				continue;
 			}
 
-			const position = LAYOUT.vLedPositions[i];
+			const position = layout.vLedPositions[i];
 			const color = device.color(position[0], position[1]);
 
 			for (const profile of PER_KEY.profileOffsets) {
