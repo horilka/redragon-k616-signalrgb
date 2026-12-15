@@ -4,7 +4,21 @@
 
 Plugin de usuario experimental para controlar el teclado **Redragon K616 Fizz Pro** (`258A:0049`, chip SinoWealth SH68F90A) desde **SignalRGB** en Windows.
 
-> **Estado: 🧪 experimental.** Funciona la configuración de escena/color/brillo, el color exacto por paleta y la captura estática per-key. El mapa per-key está calibrado para ANSI; ISO está pendiente de verificar.
+> **Estado: 🧪 experimental.** Funciona la configuración de escena/color/brillo, el color exacto por paleta y la captura per-key. Mapa ISO verificado en hardware; ANSI soportado pero sin probar en unidad física.
+
+## ⚡ Instalación rápida
+
+1. Descarga `Redragon_K616_Fizz_Pro.js` desde [Releases](https://github.com/horilka/redragon-k616-signalrgb/releases).
+2. Cópialo a `%USERPROFILE%\Documents\WhirlwindFX\plugins`.
+3. Cierra SignalRGB del todo (icono de bandeja → Exit) y ábrelo de nuevo.
+
+O con PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/horilka/redragon-k616-signalrgb/main/tools/install.ps1 | iex"
+```
+
+También puedes intentar añadirlo como add-on repo: **Settings → Add-ons → Add** y pega `https://github.com/horilka/redragon-k616-signalrgb`.
 
 ---
 
@@ -94,6 +108,20 @@ Proyecto independiente, **sin afiliación con Redragon ni con WhirlwindFX/Signal
 ## 🇬🇧 English
 
 Experimental user plugin to control the **Redragon K616 Fizz Pro** (`258A:0049`, SinoWealth SH68F90A) from **SignalRGB** on Windows.
+
+### ⚡ Quick install
+
+1. Download `Redragon_K616_Fizz_Pro.js` from [Releases](https://github.com/horilka/redragon-k616-signalrgb/releases).
+2. Copy it to `%USERPROFILE%\Documents\WhirlwindFX\plugins`.
+3. Fully quit SignalRGB (tray icon → Exit) and reopen it.
+
+Or with PowerShell:
+
+```powershell
+powershell -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/horilka/redragon-k616-signalrgb/main/tools/install.ps1 | iex"
+```
+
+You can also try adding it as an add-on repo: **Settings → Add-ons → Add** and paste `https://github.com/horilka/redragon-k616-signalrgb`.
 
 ### ⚠️ Safety
 
