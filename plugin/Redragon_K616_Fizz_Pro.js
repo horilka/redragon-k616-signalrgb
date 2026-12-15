@@ -16,6 +16,8 @@
  *  - We never write unless we could first READ the current config block.
  *  - Hard cap of writes per session + minimum interval between writes.
  *  - Per-key color blocks (bc/c0) and report 8 are intentionally not used.
+ *  - "Auto refresh per-key" repeats the bc write every 30 s (max 4 per
+ *    session by default). This CAN WEAR OUT OR CORRUPT THE KEYBOARD.
  */
 
 export function Name() { return "Redragon K616 Fizz Pro"; }export function VendorId() { return 0x258a; }
@@ -47,6 +49,7 @@ fwSpeed:readonly
 autoSync:readonly
 exactColor:readonly
 captureNow:readonly
+perKeyAutoRefresh:readonly
 syncStability:readonly
 forceSyncNow:readonly
 */
@@ -127,6 +130,14 @@ export function ControllableParameters() {
 			group: "lighting",
 			label: "Capture canvas to per-key (one shot)",
 			description: "Writes a static per-key snapshot of the canvas (block bc) and switches to game mode. Costs 2 writes. Toggle off/on for another capture.",
+			type: "boolean",
+			default: "false"
+		},
+		{
+			property: "perKeyAutoRefresh",
+			group: "lighting",
+			label: "Auto refresh per-key (RISKY)",
+			description: "Re-captures the per-key snapshot every 30 s (max 4 per session). Each refresh writes 2 blocks to flash and CAN WEAR OUT OR CORRUPT THE KEYBOARD.",
 			type: "boolean",
 			default: "false"
 		},
@@ -303,6 +314,13 @@ const WRITE_LIMITS = {
 // Below this average luminance the canvas is treated as "dark".
 const DARK_THRESHOLD = 24;
 
+// Auto refresh of the per-key snapshot. Each refresh = 2 flash writes.
+// This is deliberately conservative: flash has limited write cycles.
+const AUTO_PER_KEY = {
+	intervalMs: 30000,
+	maxRefreshes: 4
+};
+
 // Auto sync hysteresis: a color must stay stable this long before writing,
 // and exact RGB changes smaller than the distance threshold are ignored.
 const AUTO_SYNC = {
@@ -375,6 +393,8 @@ class K616Protocol {
 		this.captureRequested = false;
 		this.perKeyActive = false;
 		this.forceSyncRequested = false;
+		this.lastPerKeyCaptureAt = 0;
+		this.perKeyRefreshCount = 0;
 		this.logged = new Set();
 	}
 
@@ -392,6 +412,8 @@ class K616Protocol {
 		this.captureRequested = false;
 		this.perKeyActive = false;
 		this.forceSyncRequested = false;
+		this.lastPerKeyCaptureAt = 0;
+		this.perKeyRefreshCount = 0;
 
 		device.log("K616: detected 258A:0049.");
 		device.log(`K616: plugin v${PLUGIN_VERSION}.`);
@@ -546,6 +568,10 @@ class K616Protocol {
 			return;
 		}
 
+		if (typeof perKeyAutoRefresh !== "undefined" && perKeyAutoRefresh && this.perKeyActive && writeEnabled) {
+			this.maybeRefreshPerKey();
+		}
+
 		if (!autoSync || !writeEnabled || this.perKeyActive) {
 			return;
 		}
@@ -677,7 +703,6 @@ class K616Protocol {
 
 	doCapturePerKey() {
 		const buffer = new Array(PROTOCOL.reportLength).fill(0);
-
 		PER_KEY.header.forEach((value, index) => { buffer[index] = value; });
 
 		let mapped = 0;
@@ -720,9 +745,37 @@ class K616Protocol {
 
 			// Stop auto sync from overwriting the snapshot with config writes.
 			this.perKeyActive = true;
+			this.lastPerKeyCaptureAt = Date.now();
 		} catch (error) {
 			device.log(`K616: per-key write failed (${error}).`);
 		}
+	}
+
+	/**
+	 * Slow auto refresh of the per-key snapshot. HARD WARNING: every refresh
+	 * writes 2 blocks to flash. This can wear out or corrupt the keyboard.
+	 */
+	maybeRefreshPerKey() {
+		if (this.perKeyRefreshCount >= AUTO_PER_KEY.maxRefreshes) {
+			this.logOnce("perkey-refresh-cap", `K616: auto per-key refresh limit (${AUTO_PER_KEY.maxRefreshes}) reached for this session.`);
+			return;
+		}
+
+		if (Date.now() - this.lastPerKeyCaptureAt < AUTO_PER_KEY.intervalMs) {
+			return;
+		}
+
+		if (this.writeCount + 2 > WRITE_LIMITS.maxPerSession) {
+			return;
+		}
+
+		if (Date.now() - this.lastWriteAt < WRITE_LIMITS.minIntervalMs) {
+			return;
+		}
+
+		this.perKeyRefreshCount++;
+		device.log(`K616: auto per-key refresh ${this.perKeyRefreshCount}/${AUTO_PER_KEY.maxRefreshes} (writes flash, use at your own risk).`);
+		this.doCapturePerKey();
 	}
 
 	readPalette() {		try {

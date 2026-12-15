@@ -16,6 +16,7 @@ Este plugin **escribe en la memoria flash** del teclado. La flash tiene un núme
 
 - Haz un backup de tu configuración con el software oficial de Redragon antes de escribir.
 - Mantén los límites por defecto (20 escrituras por sesión, mínimo 3 s entre escrituras).
+- **Auto refresh per-key** reescribe la flash cada 30 s. Puede acortar la vida del teclado o corromper su configuración. Úsalo solo si aceptas el riesgo.
 - Recuperación de fábrica: **Fn + Esc** (mantener) o **Fn2 + Bloq Mayús**.
 - Úsalo bajo tu responsabilidad.
 
@@ -48,6 +49,7 @@ Otros teclados con chip SinoWealth pueden compartir protocolo, pero no están pr
 | Auto sync color from canvas | off | Sigue el color medio del canvas de SignalRGB. |
 | Exact color (palette block) | off | Escribe el RGB exacto en la paleta `b8` (2 escrituras por cambio). |
 | Capture canvas to per-key | off | Foto estática con color por tecla (bloque `bc`) y game mode. |
+| Auto refresh per-key (RISKY) | off | Repite la captura cada 30 s (máx. 4 por sesión). **Puede desgastar o corromper el teclado.** |
 | Sync stability (seconds) | 6 | Tiempo que un color debe mantenerse antes de escribir. |
 | Force sync now | off | Aplica el color actual del canvas al instante (1 escritura). |
 
@@ -120,6 +122,7 @@ This plugin **writes to the keyboard flash memory**, which has limited write cyc
 | Auto sync color from canvas | off | Follows the average canvas color. |
 | Exact color (palette block) | off | Writes exact RGB into the `b8` palette (2 writes per change). |
 | Capture canvas to per-key | off | Static per-key snapshot (block `bc`) + game mode. |
+| Auto refresh per-key (RISKY) | off | Repeats the capture every 30 s (max 4 per session). **Can wear out or corrupt the keyboard.** |
 | Sync stability (seconds) | 6 | How long a color must stay stable before writing. |
 | Force sync now | off | Applies the current canvas color immediately. |
 

@@ -96,6 +96,16 @@ escrituras (20 por sesión, mínimo 3 s entre escrituras).
 3. No usar el frame per-key del report 8: en modelos hermanos (K617) puede resetear el firmware.
 4. Si el teclado deja de responder: desconectar/reconectar; recuperación de fábrica con Fn+Esc o Fn2+Bloq Mayús.
 
+## Desgaste de flash y refresco automático
+
+Cada escritura de configuración, paleta o bloque per-key se graba en flash y consume uno de sus ciclos finitos.
+
+- El plugin limita a **20 escrituras por sesión** y **3 s mínimo** entre escrituras.
+- La captura per-key cuesta **2 escrituras** (bloque `bc` + configuración).
+- La opción **"Auto refresh per-key"** repite la captura cada **30 s**, con un máximo de **4 refrescos por sesión** (8 escrituras extra).
+
+⚠️ **Aviso:** no hay garantía de cuántos ciclos soporta la flash de este teclado. El refresco automático puede acortar su vida útil o corromper la configuración guardada. Si el teclado deja de responder: desconéctalo, vuelve a conectarlo y usa **Fn + Esc** o **Fn2 + Bloq Mayús** para restaurar de fábrica. Úsalo bajo tu responsabilidad.
+
 ## Créditos
 
 - FizzControl - protocolo del K616 documentado en español: `github.com/Creez32/fizzcontrol-redragon-fizz-k616`
