@@ -96,15 +96,22 @@ escrituras (20 por sesión, mínimo 3 s entre escrituras).
 3. No usar el frame per-key del report 8: en modelos hermanos (K617) puede resetear el firmware.
 4. Si el teclado deja de responder: desconectar/reconectar; recuperación de fábrica con Fn+Esc o Fn2+Bloq Mayús.
 
-## Desgaste de flash y refresco automático
+## Desgaste de flash y riesgos por operación
 
-Cada escritura de configuración, paleta o bloque per-key se graba en flash y consume uno de sus ciclos finitos.
+Todas las escrituras van a flash y consumen un ciclo finito. Las opciones difieren en frecuencia, no en naturaleza: **cualquier opción que escriba puede contribuir al desgaste**.
 
-- El plugin limita a **20 escrituras por sesión** y **3 s mínimo** entre escrituras.
-- La captura per-key cuesta **2 escrituras** (bloque `bc` + configuración).
-- La opción **"Auto refresh per-key"** repite la captura cada **30 s**, con un máximo de **4 refrescos por sesión** (8 escrituras extra).
+| Operación | Escrituras | Riesgo |
+| --- | --- | --- |
+| Cambiar escena / color / brillo / velocidad | 1 por cambio | Bajo |
+| Force sync now | 1 por activación | Bajo |
+| Auto sync desde el canvas | 1 por cambio aceptado | Medio |
+| Color exacto (bloque de paleta `b8`) | 2 por cambio | Medio |
+| Captura per-key (bloque `bc` + config) | 2 por captura | Medio |
+| Auto refresh per-key | 2 cada 30 s, máx. 4 por sesión | Alto |
 
-⚠️ **Aviso:** no hay garantía de cuántos ciclos soporta la flash de este teclado. El refresco automático puede acortar su vida útil o corromper la configuración guardada. Si el teclado deja de responder: desconéctalo, vuelve a conectarlo y usa **Fn + Esc** o **Fn2 + Bloq Mayús** para restaurar de fábrica. Úsalo bajo tu responsabilidad.
+El plugin limita a **20 escrituras por sesión** y **3 s mínimo** entre escrituras. La opción de auto refresh es la más agresiva porque repite escrituras en bucle.
+
+⚠️ **Aviso:** no hay garantía de cuántos ciclos soporta la flash de este teclado. Cualquier opción de escritura puede acortar su vida útil o corromper la configuración guardada. Si el teclado deja de responder: desconéctalo, vuelve a conectarlo y usa **Fn + Esc** o **Fn2 + Bloq Mayús** para restaurar de fábrica. Úsalo bajo tu responsabilidad.
 
 ## Créditos
 

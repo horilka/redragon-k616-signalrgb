@@ -60,7 +60,7 @@ export function ControllableParameters() {
 			property: "writeEnabled",
 			group: "",
 			label: "Enable config writes",
-			description: "DANGER: allows writing the scene/color config to the keyboard flash. Leave off until you have a backup.",
+			description: "DANGER: allows writing the scene/color config to the keyboard flash. Every enabled write uses one flash cycle. Leave off until you have a backup.",
 			type: "boolean",
 			default: "false"
 		},
@@ -77,7 +77,7 @@ export function ControllableParameters() {
 			property: "scene",
 			group: "lighting",
 			label: "Firmware Scene",
-			description: "Hardware effect stored by the keyboard firmware",
+			description: "Hardware effect stored by the keyboard firmware. Each change = 1 flash write.",
 			type: "combobox",
 			values: SCENES.filter(entry => entry.id <= 20).map(entry => entry.name),
 			default: "Fixed on"
@@ -86,7 +86,7 @@ export function ControllableParameters() {
 			property: "firmwareColor",
 			group: "lighting",
 			label: "Scene Color",
-			description: "Base color used by the firmware scene",
+			description: "Base color used by the firmware scene. Each change = 1 flash write.",
 			type: "combobox",
 			values: ["Rojo", "Azul", "Verde", "Amarillo", "Magenta", "Cian", "Blanco", "Multicolor (fabrica)"],
 			default: "Azul"
@@ -95,7 +95,7 @@ export function ControllableParameters() {
 			property: "fwBrightness",
 			group: "lighting",
 			label: "Brightness (firmware)",
-			description: "0 = min, 4 = max",
+			description: "0 = min, 4 = max. Each change = 1 flash write.",
 			type: "combobox",
 			values: ["0", "1", "2", "3", "4"],
 			default: "4"
@@ -104,7 +104,7 @@ export function ControllableParameters() {
 			property: "fwSpeed",
 			group: "lighting",
 			label: "Speed (firmware)",
-			description: "0 = slowest, 4 = fastest",
+			description: "0 = slowest, 4 = fastest. Each change = 1 flash write.",
 			type: "combobox",
 			values: ["0", "1", "2", "3", "4"],
 			default: "2"
@@ -113,7 +113,7 @@ export function ControllableParameters() {
 			property: "autoSync",
 			group: "lighting",
 			label: "Auto sync color from canvas",
-			description: "Matches the firmware color to the average canvas color. Rate-limited to protect flash.",
+			description: "Matches the firmware color to the average canvas color. Rate-limited to protect flash; each accepted change is a flash write.",
 			type: "boolean",
 			default: "false"
 		},
@@ -121,7 +121,7 @@ export function ControllableParameters() {
 			property: "exactColor",
 			group: "lighting",
 			label: "Exact color (palette block)",
-			description: "Writes the b8 palette block for the exact RGB instead of the 7 built-in colors. Costs 2 writes per change.",
+			description: "Writes the b8 palette block for the exact RGB instead of the 7 built-in colors. Costs 2 flash writes per change.",
 			type: "boolean",
 			default: "false"
 		},
@@ -129,7 +129,7 @@ export function ControllableParameters() {
 			property: "captureNow",
 			group: "lighting",
 			label: "Capture canvas to per-key (one shot)",
-			description: "Writes a static per-key snapshot of the canvas (block bc) and switches to game mode. Costs 2 writes. Toggle off/on for another capture.",
+			description: "Writes a static per-key snapshot of the canvas (block bc) and switches to game mode. Costs 2 flash writes. Toggle off/on for another capture.",
 			type: "boolean",
 			default: "false"
 		},
@@ -145,7 +145,7 @@ export function ControllableParameters() {
 			property: "syncStability",
 			group: "lighting",
 			label: "Sync stability (seconds)",
-			description: "How long a color must stay stable before writing. Higher = fewer flash writes.",
+			description: "How long a color must stay stable before writing. Higher = fewer flash writes (less wear).",
 			type: "combobox",
 			values: ["2", "4", "6", "10", "15"],
 			default: "6"
@@ -154,7 +154,7 @@ export function ControllableParameters() {
 			property: "forceSyncNow",
 			group: "lighting",
 			label: "Force sync now",
-			description: "Writes the current canvas color immediately (still counts against the write budget). Toggle off/on to repeat.",
+			description: "Writes the current canvas color immediately (1 flash write, still counts against the write budget). Toggle off/on to repeat.",
 			type: "boolean",
 			default: "false"
 		}

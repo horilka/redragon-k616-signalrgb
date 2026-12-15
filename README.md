@@ -39,19 +39,19 @@ Otros teclados con chip SinoWealth pueden compartir protocolo, pero no están pr
 
 ### 🎮 Parámetros
 
-| Parámetro | Por defecto | Qué hace |
-| --- | --- | --- |
-| Enable config writes | off | Interruptor maestro. Sin esto no se escribe nada. |
-| Keyboard layout | ISO (62) | ISO (62 teclas) o ANSI (61 teclas). |
-| Firmware Scene | Fixed on | Escena del hardware (1-20). |
-| Scene Color | Azul | Color base de la escena (7 colores del firmware). |
-| Brightness / Speed | 4 / 2 | Brillo y velocidad del firmware (0-4). |
-| Auto sync color from canvas | off | Sigue el color medio del canvas de SignalRGB. |
-| Exact color (palette block) | off | Escribe el RGB exacto en la paleta `b8` (2 escrituras por cambio). |
-| Capture canvas to per-key | off | Foto estática con color por tecla (bloque `bc`) y game mode. |
-| Auto refresh per-key (RISKY) | off | Repite la captura cada 30 s (máx. 4 por sesión). **Puede desgastar o corromper el teclado.** |
-| Sync stability (seconds) | 6 | Tiempo que un color debe mantenerse antes de escribir. |
-| Force sync now | off | Aplica el color actual del canvas al instante (1 escritura). |
+| Parámetro | Por defecto | Qué hace | Riesgo |
+| --- | --- | --- | --- |
+| Enable config writes | off | Interruptor maestro. Sin esto no se escribe nada. | Medio: habilita todas las escrituras a flash. |
+| Keyboard layout | ISO (62) | ISO (62 teclas) o ANSI (61 teclas). | Ninguno: solo cambia el mapeo del canvas. |
+| Firmware Scene | Fixed on | Escena del hardware (1-20). | Bajo: 1 escritura por cambio. |
+| Scene Color | Azul | Color base de la escena (7 colores del firmware). | Bajo: 1 escritura por cambio. |
+| Brightness / Speed | 4 / 2 | Brillo y velocidad del firmware (0-4). | Bajo: 1 escritura por cambio. |
+| Auto sync color from canvas | off | Sigue el color medio del canvas de SignalRGB. | Medio: escrituras repetidas (limitadas por estabilidad, intervalo y presupuesto). |
+| Exact color (palette block) | off | Escribe el RGB exacto en la paleta `b8`. | Medio: 2 escrituras por cambio. |
+| Capture canvas to per-key | off | Foto estática con color por tecla (bloque `bc`) y game mode. | Medio: 2 escrituras por captura. |
+| Auto refresh per-key (RISKY) | off | Repite la captura cada 30 s (máx. 4 por sesión). | **Alto: reescribe la flash en bucle. Puede desgastar o corromper el teclado.** |
+| Sync stability (seconds) | 6 | Tiempo que un color debe mantenerse antes de escribir. | Ninguno directo: más alto = menos desgaste. |
+| Force sync now | off | Aplica el color actual del canvas al instante. | Bajo: 1 escritura por activación. |
 
 ### 🧠 Cómo funciona
 
@@ -113,18 +113,19 @@ This plugin **writes to the keyboard flash memory**, which has limited write cyc
 
 ### 🎮 Parameters
 
-| Parameter | Default | What it does |
-| --- | --- | --- |
-| Enable config writes | off | Master switch. Nothing is written without it. |
-| Firmware Scene | Fixed on | Hardware scene (1-20). |
-| Scene Color | Blue | Base color for the scene (7 firmware colors). |
-| Brightness / Speed | 4 / 2 | Firmware values (0-4). |
-| Auto sync color from canvas | off | Follows the average canvas color. |
-| Exact color (palette block) | off | Writes exact RGB into the `b8` palette (2 writes per change). |
-| Capture canvas to per-key | off | Static per-key snapshot (block `bc`) + game mode. |
-| Auto refresh per-key (RISKY) | off | Repeats the capture every 30 s (max 4 per session). **Can wear out or corrupt the keyboard.** |
-| Sync stability (seconds) | 6 | How long a color must stay stable before writing. |
-| Force sync now | off | Applies the current canvas color immediately. |
+| Parameter | Default | What it does | Risk |
+| --- | --- | --- | --- |
+| Enable config writes | off | Master switch. Nothing is written without it. | Medium: enables all flash writes. |
+| Keyboard layout | ISO (62) | ISO (62 keys) or ANSI (61 keys). | None: canvas mapping only. |
+| Firmware Scene | Fixed on | Hardware scene (1-20). | Low: 1 write per change. |
+| Scene Color | Blue | Base color for the scene (7 firmware colors). | Low: 1 write per change. |
+| Brightness / Speed | 4 / 2 | Firmware values (0-4). | Low: 1 write per change. |
+| Auto sync color from canvas | off | Follows the average canvas color. | Medium: repeated writes (limited by stability, interval and budget). |
+| Exact color (palette block) | off | Writes exact RGB into the `b8` palette. | Medium: 2 writes per change. |
+| Capture canvas to per-key | off | Static per-key snapshot (block `bc`) + game mode. | Medium: 2 writes per capture. |
+| Auto refresh per-key (RISKY) | off | Repeats the capture every 30 s (max 4 per session). | **High: loops flash writes. Can wear out or corrupt the keyboard.** |
+| Sync stability (seconds) | 6 | How long a color must stay stable before writing. | None directly: higher = less wear. |
+| Force sync now | off | Applies the current canvas color immediately. | Low: 1 write per toggle. |
 
 ### 🩺 Troubleshooting
 
