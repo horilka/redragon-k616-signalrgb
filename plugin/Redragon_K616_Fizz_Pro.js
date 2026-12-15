@@ -559,9 +559,9 @@ class K616Protocol {
 	}
 
 	/**
-	 * Called every frame by SignalRGB. Only used when auto sync is on:
-	 * averages the canvas color and maps it to the closest firmware color.
-	 * Writes are still rate-limited and capped by writeConfig().
+	 * Called every frame by SignalRGB. Used by auto sync (average canvas
+	 * color, with hysteresis) and by the one-shot "Force sync now", which
+	 * bypasses the stability wait but still respects the write budget.
 	 */
 	Render() {
 		if (this.captureRequested) {
@@ -574,7 +574,15 @@ class K616Protocol {
 			this.maybeRefreshPerKey();
 		}
 
-		if (!autoSync || !writeEnabled || this.perKeyActive) {
+		const forced = this.forceSyncRequested;
+		this.forceSyncRequested = false;
+
+		if (forced) {
+			// Forcing takes the keyboard out of the per-key snapshot.
+			this.perKeyActive = false;
+		}
+
+		if (!writeEnabled || (!autoSync && !forced) || this.perKeyActive) {
 			return;
 		}
 
@@ -620,8 +628,6 @@ class K616Protocol {
 		const stateKey = `${colorIndex}:${brightness}:${quantized ? quantized.join(",") : ""}`;
 
 		const now = Date.now();
-		const forced = this.forceSyncRequested;
-		this.forceSyncRequested = false;
 
 		if (stateKey === this.lastSyncState && !forced) {
 			this.pendingSync = null;
@@ -658,7 +664,7 @@ class K616Protocol {
 			return;
 		}
 
-		if (now - this.lastWriteAt < WRITE_LIMITS.minIntervalMs) {
+		if (!forced && now - this.lastWriteAt < WRITE_LIMITS.minIntervalMs) {
 			return;
 		}
 
