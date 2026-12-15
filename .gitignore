@@ -1,0 +1,16 @@
+# Logs y volcados de diagnóstico
+*.log
+dumps/
+tools/dumps/
+
+# Backups de configuración del teclado
+*.backup
+*.pro
+Cfg.ini
+
+# Editores / sistema
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+__pycache__/

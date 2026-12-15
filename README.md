@@ -1,0 +1,143 @@
+# Redragon K616 Fizz Pro · SignalRGB Plugin
+
+[Español](#-español) · [English](#-english)
+
+Plugin de usuario experimental para controlar el teclado **Redragon K616 Fizz Pro** (`258A:0049`, chip SinoWealth SH68F90A) desde **SignalRGB** en Windows.
+
+> **Estado: 🧪 experimental.** Funciona la configuración de escena/color/brillo, el color exacto por paleta y la captura estática per-key. El mapa per-key está calibrado para ANSI; ISO está pendiente de verificar.
+
+---
+
+## 🇪🇸 Español
+
+### ⚠️ Seguridad primero
+
+Este plugin **escribe en la memoria flash** del teclado. La flash tiene un número limitado de ciclos de escritura.
+
+- Haz un backup de tu configuración con el software oficial de Redragon antes de escribir.
+- Mantén los límites por defecto (20 escrituras por sesión, mínimo 3 s entre escrituras).
+- Recuperación de fábrica: **Fn + Esc** (mantener) o **Fn2 + Bloq Mayús**.
+- Úsalo bajo tu responsabilidad.
+
+### 🧩 Compatibilidad
+
+| Dispositivo | VID | PID | Estado |
+| --- | --- | --- | --- |
+| Redragon K616 Fizz Pro | `0x258a` | `0x0049` | 🧪 probado en Windows con layout ANSI |
+
+Otros teclados con chip SinoWealth pueden compartir protocolo, pero no están probados.
+
+### 📦 Instalación
+
+1. Descarga `Redragon_K616_Fizz_Pro.js` de este repo (carpeta `plugin/`).
+2. Cópialo a `%USERPROFILE%\Documents\WhirlwindFX\plugins`
+3. Cierra SignalRGB por completo (icono de bandeja → Exit) y vuelve a abrirlo.
+4. Conecta el teclado **por cable USB**.
+5. En **Devices → Redragon K616 Fizz Pro** verás los parámetros.
+
+### 🎮 Parámetros
+
+| Parámetro | Por defecto | Qué hace |
+| --- | --- | --- |
+| Enable config writes | off | Interruptor maestro. Sin esto no se escribe nada. |
+| Firmware Scene | Fixed on | Escena del hardware (1-20). |
+| Scene Color | Azul | Color base de la escena (7 colores del firmware). |
+| Brightness / Speed | 4 / 2 | Brillo y velocidad del firmware (0-4). |
+| Auto sync color from canvas | off | Sigue el color medio del canvas de SignalRGB. |
+| Exact color (palette block) | off | Escribe el RGB exacto en la paleta `b8` (2 escrituras por cambio). |
+| Capture canvas to per-key | off | Foto estática con color por tecla (bloque `bc`) y game mode. |
+| Sync stability (seconds) | 6 | Tiempo que un color debe mantenerse antes de escribir. |
+| Force sync now | off | Aplica el color actual del canvas al instante (1 escritura). |
+
+### 🧠 Cómo funciona
+
+No reenvía fotogramas: SignalRGB anima a 30-60 fps y cada escritura iría a flash. En su lugar configura **escenas del firmware**, el **color base** (o el gel exacto en la paleta) y, opcionalmente, una **foto estática per-key**. Con histéresis y presupuesto de escrituras.
+
+### 🩺 Problemas frecuentes
+
+| Síntoma | Causa / solución |
+| --- | --- |
+| No aparece el dispositivo | Reinicia SignalRGB; revisa la ruta del plugin; prueba otro puerto USB. |
+| "Position Error" en Devices | Abre **Layouts** y arrastra el teclado dentro del canvas. |
+| Cambio de color y no hace nada | Activa **Enable config writes** y mira la consola. |
+| Se queda siempre azul | Solo hay 7 colores; activa **Exact color** para el tono real. |
+| No enciende tras una captura per-key | Desactiva **Capture canvas to per-key** o cambia la escena; el auto-sync estaba pausado. |
+| "Write budget exhausted" | Reinicia SignalRGB: se reinicia el límite de 20 escrituras. |
+| Teclas cruzadas en per-key | Reporta tu layout (ISO/ANSI) y qué teclas fallan; el mapa está en `PER_KEY_LEDS`. |
+
+### 🗺️ Roadmap
+
+- **Fase 1 (hecho):** K616 en Windows + documentación.
+- **Fase 2:** soporte ISO verificado, detección robusta y otros modelos SinoWealth.
+- **Fase 3:** OpenRGB / CLI con hidapi para Linux y macOS.
+
+### 🤝 Contribuir
+
+Lee `CONTRIBUTING.md`. Para reportar un teclado, abre un issue con el template de device-report.
+
+### 📜 Créditos
+
+- Protocolo documentado por **FizzControl**: `github.com/Creez32/fizzcontrol-redragon-fizz-k616`
+- Driver userspace del K617 Fizz: `github.com/yourpwnguy/redragon-k617`
+- Mapa de teclas del `Cfg.ini` oficial: gist de `akobashikawa`
+- Documentación de plugins: `docs.signalrgb.com`
+
+Proyecto independiente, **sin afiliación con Redragon ni con WhirlwindFX/SignalRGB**.
+
+---
+
+## 🇬🇧 English
+
+Experimental user plugin to control the **Redragon K616 Fizz Pro** (`258A:0049`, SinoWealth SH68F90A) from **SignalRGB** on Windows.
+
+### ⚠️ Safety
+
+This plugin **writes to the keyboard flash memory**, which has limited write cycles.
+
+- Back up your configuration with Redragon's own software before writing.
+- Keep the default limits (20 writes per session, 3 s minimum between writes).
+- Factory recovery: hold **Fn + Esc** (or **Fn2 + Caps Lock**).
+- Use at your own risk.
+
+### 📦 Install
+
+1. Grab `Redragon_K616_Fizz_Pro.js` from `plugin/`.
+2. Copy it to `%USERPROFILE%\Documents\WhirlwindFX\plugins`.
+3. Fully quit SignalRGB (tray icon → Exit) and reopen it.
+4. Connect the keyboard **over USB cable**.
+5. Open **Devices → Redragon K616 Fizz Pro**.
+
+### 🎮 Parameters
+
+| Parameter | Default | What it does |
+| --- | --- | --- |
+| Enable config writes | off | Master switch. Nothing is written without it. |
+| Firmware Scene | Fixed on | Hardware scene (1-20). |
+| Scene Color | Blue | Base color for the scene (7 firmware colors). |
+| Brightness / Speed | 4 / 2 | Firmware values (0-4). |
+| Auto sync color from canvas | off | Follows the average canvas color. |
+| Exact color (palette block) | off | Writes exact RGB into the `b8` palette (2 writes per change). |
+| Capture canvas to per-key | off | Static per-key snapshot (block `bc`) + game mode. |
+| Sync stability (seconds) | 6 | How long a color must stay stable before writing. |
+| Force sync now | off | Applies the current canvas color immediately. |
+
+### 🩺 Troubleshooting
+
+| Symptom | Fix |
+| --- | --- |
+| Device not listed | Restart SignalRGB, check the plugin path, try another USB port. |
+| "Position Error" | Open **Layouts** and drag the keyboard inside the canvas. |
+| Color does not change | Enable **Enable config writes**, check the device console. |
+| Always blue | Only 7 firmware colors exist; enable **Exact color**. |
+| Dark after a per-key capture | Disable **Capture canvas to per-key** or change the scene. |
+| "Write budget exhausted" | Restart SignalRGB to reset the 20-write budget. |
+
+### 📜 Credits
+
+Protocol research by **FizzControl**, the K617 Fizz userspace driver and the SignalRGB community. Not affiliated with Redragon or WhirlwindFX.
+
+---
+
+## 📄 License
+
+MIT. See `LICENSE`. "Redragon" and "Fizz" are trademarks of their respective owners, mentioned only for compatibility.
