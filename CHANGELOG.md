@@ -2,6 +2,12 @@
 
 Todas las versiones notables de este proyecto.
 
+## [Unreleased]
+
+### Cambiado
+- Los cambios manuales del panel se aplican al instante y no consumen la cuota automática. La cuota (20 escrituras, 3 s) aplica solo al `Auto sync` y al refresco per-key.
+- El brillo ajusta también el nivel global, que escala el modo per-key.
+
 ## [0.1.0] - 2026-12-15
 
 ### Añadido

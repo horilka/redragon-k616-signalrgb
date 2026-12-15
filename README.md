@@ -15,9 +15,8 @@ Plugin de usuario experimental para controlar el teclado **Redragon K616 Fizz Pr
 Este plugin **escribe en la memoria flash** del teclado. La flash tiene un número limitado de ciclos de escritura.
 
 - Haz un backup de tu configuración con el software oficial de Redragon antes de escribir.
-- Mantén los límites por defecto (20 escrituras por sesión, mínimo 3 s entre escrituras).
+- Mantén los límites por defecto de las escrituras automáticas (20 por sesión, mínimo 3 s).
 - **Auto refresh per-key** reescribe la flash cada 30 s. Puede acortar la vida del teclado o corromper su configuración. Úsalo solo si aceptas el riesgo.
-- La opción **menos riesgosa** es usar las **escenas del firmware**: 1 escritura por cambio y la animación la genera el propio teclado. El per-key y el auto refresh escriben muchas más veces.
 - La opción **menos riesgosa** es usar las **escenas del firmware**: 1 escritura por cambio y la animación la genera el propio teclado. El per-key y el auto refresh escriben muchas más veces.
 - Recuperación de fábrica: **Fn + Esc** (mantener) o **Fn2 + Bloq Mayús**.
 - Úsalo bajo tu responsabilidad.
@@ -49,7 +48,7 @@ Otros teclados con chip SinoWealth pueden compartir protocolo, pero no están pr
 | Scene Color | Azul | Color base de la escena (7 colores del firmware). | Bajo: 1 escritura por cambio. |
 | Brightness / Speed | 4 / 2 | Brillo y velocidad del firmware (0-4). El brillo también ajusta el nivel global, que escala el modo per-key. | Bajo: 1 escritura por cambio. |
 | Auto sync color from canvas | off | Sigue el color medio del canvas de SignalRGB. | Medio: escrituras repetidas (limitadas por estabilidad, intervalo y presupuesto). |
-| Exact color (palette block) | off | Escribe el RGB exacto en la paleta `b8`. | Medio: 2 escrituras por cambio. |
+| Exact color (palette block) | off | Escribe el RGB exacto en la paleta `b8`. | Medio: 2 escrituras por cambio automático (los cambios manuales no consumen cuota). |
 | Capture canvas to per-key | off | Foto estática con color por tecla (bloque `bc`) y game mode. | Medio: 2 escrituras por captura. |
 | Auto refresh per-key (RISKY) | off | Repite la captura cada 30 s (máx. 4 por sesión). | **Alto: reescribe la flash en bucle. Puede desgastar o corromper el teclado.** |
 | Sync stability (seconds) | 6 | Tiempo que un color debe mantenerse antes de escribir. | Ninguno directo: más alto = menos desgaste. |
@@ -68,7 +67,7 @@ No reenvía fotogramas: SignalRGB anima a 30-60 fps y cada escritura iría a fla
 | Cambio de color y no hace nada | Activa **Enable config writes** y mira la consola. |
 | Se queda siempre azul | Solo hay 7 colores; activa **Exact color** para el tono real. |
 | No enciende tras una captura per-key | Desactiva **Capture canvas to per-key** o cambia la escena; el auto-sync estaba pausado. |
-| "Write budget exhausted" | Reinicia SignalRGB: se reinicia el límite de 20 escrituras. |
+| "Write budget exhausted" | Reinicia SignalRGB para reiniciar la cuota automática. Los cambios manuales (escena/color/brillo) siguen funcionando. |
 | Teclas cruzadas en per-key | Reporta tu layout (ISO/ANSI) y qué teclas fallan; el mapa está en `PER_KEY_LEDS`. |
 
 ### 🗺️ Roadmap
@@ -101,7 +100,7 @@ Experimental user plugin to control the **Redragon K616 Fizz Pro** (`258A:0049`,
 This plugin **writes to the keyboard flash memory**, which has limited write cycles.
 
 - Back up your configuration with Redragon's own software before writing.
-- Keep the default limits (20 writes per session, 3 s minimum between writes).
+- Keep the default limits for automatic writes (20 per session, 3 s minimum).
 - The **least risky** option is using **firmware scenes**: 1 write per change and the keyboard animates by itself. Per-key and auto refresh write far more often.
 - Factory recovery: hold **Fn + Esc** (or **Fn2 + Caps Lock**).
 - Use at your own risk.
@@ -124,7 +123,7 @@ This plugin **writes to the keyboard flash memory**, which has limited write cyc
 | Scene Color | Blue | Base color for the scene (7 firmware colors). | Low: 1 write per change. |
 | Brightness / Speed | 4 / 2 | Firmware values (0-4). Brightness also sets the global level, which scales per-key mode. | Low: 1 write per change. |
 | Auto sync color from canvas | off | Follows the average canvas color. | Medium: repeated writes (limited by stability, interval and budget). |
-| Exact color (palette block) | off | Writes exact RGB into the `b8` palette. | Medium: 2 writes per change. |
+| Exact color (palette block) | off | Writes exact RGB into the `b8` palette. | Medium: 2 writes per automatic change (manual changes don't consume the budget). |
 | Capture canvas to per-key | off | Static per-key snapshot (block `bc`) + game mode. | Medium: 2 writes per capture. |
 | Auto refresh per-key (RISKY) | off | Repeats the capture every 30 s (max 4 per session). | **High: loops flash writes. Can wear out or corrupt the keyboard.** |
 | Sync stability (seconds) | 6 | How long a color must stay stable before writing. | None directly: higher = less wear. |
@@ -139,7 +138,7 @@ This plugin **writes to the keyboard flash memory**, which has limited write cyc
 | Color does not change | Enable **Enable config writes**, check the device console. |
 | Always blue | Only 7 firmware colors exist; enable **Exact color**. |
 | Dark after a per-key capture | Disable **Capture canvas to per-key** or change the scene. |
-| "Write budget exhausted" | Restart SignalRGB to reset the 20-write budget. |
+| "Write budget exhausted" | Restart SignalRGB to reset the automatic budget. Manual changes (scene/color/brightness) still work. |
 
 ### 📜 Credits
 

@@ -14,7 +14,8 @@
  * SAFETY:
  *  - Writes are disabled unless "Enable config writes" is on.
  *  - We never write unless we could first READ the current config block.
- *  - Hard cap of writes per session + minimum interval between writes.
+ *  - Auto writes are capped per session + minimum interval between them.
+ *    Manual changes from the UI bypass that budget (they are explicit).
  *  - Per-key color blocks (bc/c0) and report 8 are intentionally not used.
  *  - "Auto refresh per-key" repeats the bc write every 30 s (max 4 per
  *    session by default). This CAN WEAR OUT OR CORRUPT THE KEYBOARD.
@@ -394,6 +395,7 @@ class K616Protocol {
 		this.commandEndpoint = null;
 		this.dataEndpoint = null;
 		this.writeCount = 0;
+		this.autoWriteCount = 0;
 		this.lastWriteAt = 0;
 		this.lastSyncedColor = null;
 		this.lastSyncState = null;
@@ -413,6 +415,7 @@ class K616Protocol {
 		this.applyLayout();
 
 		this.writeCount = 0;
+		this.autoWriteCount = 0;
 		this.lastWriteAt = 0;
 		this.lastSyncedColor = null;
 		this.lastSyncState = null;
@@ -563,7 +566,7 @@ class K616Protocol {
 
 		const colorIndex = Math.max(0, COLOR_NAMES.indexOf(firmwareColor));
 
-		this.writeConfig(sceneEntry.id, colorIndex, intParam(fwBrightness, 4, 0, 4), intParam(fwSpeed, 2, 0, 4), false);
+		this.writeConfig(sceneEntry.id, colorIndex, intParam(fwBrightness, 4, 0, 4), intParam(fwSpeed, 2, 0, 4), false, true, true);
 	}
 
 	/**
@@ -577,7 +580,7 @@ class K616Protocol {
 		}
 
 		if (this.perKeyActive) {
-			this.writeConfig(21, 0, intParam(fwBrightness, 4, 0, 4), intParam(fwSpeed, 2, 0, 4), true, true);
+			this.writeConfig(21, 0, intParam(fwBrightness, 4, 0, 4), intParam(fwSpeed, 2, 0, 4), true, true, true);
 			return;
 		}
 
@@ -687,8 +690,8 @@ class K616Protocol {
 
 		const neededWrites = exactRgb ? 2 : 1;
 
-		if (this.writeCount + neededWrites > WRITE_LIMITS.maxPerSession) {
-			this.logOnce("budget", `K616: write budget (${WRITE_LIMITS.maxPerSession}) exhausted for this session.`);
+		if (!forced && this.autoWriteCount + neededWrites > WRITE_LIMITS.maxPerSession) {
+			this.logOnce("budget", `K616: auto write budget (${WRITE_LIMITS.maxPerSession}) exhausted for this session.`);
 			return;
 		}
 
@@ -700,7 +703,7 @@ class K616Protocol {
 			return;
 		}
 
-		if (this.writeConfig(1, colorIndex, brightness, intParam(fwSpeed, 2, 0, 4), true, true)) {
+		if (this.writeConfig(1, colorIndex, brightness, intParam(fwSpeed, 2, 0, 4), true, true, forced)) {
 			this.lastSyncState = stateKey;
 			this.lastSyncedColor = colorIndex;
 			this.lastExactRgb = exactRgb;
@@ -723,21 +726,11 @@ class K616Protocol {
 			return;
 		}
 
-		if (this.writeCount + 2 > WRITE_LIMITS.maxPerSession) {
-			device.notify("Write budget exhausted", "Not enough writes left for a per-key capture (needs 2).", 2);
-			return;
-		}
-
-		if (Date.now() - this.lastWriteAt < WRITE_LIMITS.minIntervalMs) {
-			device.notify("Too fast", "Wait a few seconds before capturing again.", 1);
-			return;
-		}
-
 		this.captureRequested = true;
 		device.log("K616: per-key capture queued for the next frame.");
 	}
 
-	doCapturePerKey() {
+	doCapturePerKey(auto = false) {
 		const buffer = new Array(PROTOCOL.reportLength).fill(0);
 		PER_KEY.header.forEach((value, index) => { buffer[index] = value; });
 
@@ -772,12 +765,15 @@ class K616Protocol {
 			device.pause(50);
 
 			this.writeCount++;
+			if (auto) {
+				this.autoWriteCount++;
+			}
 			this.lastWriteAt = Date.now();
 
-			device.log(`K616: per-key block written (${mapped} keys). Writes: ${this.writeCount}/${WRITE_LIMITS.maxPerSession}.`);
+			device.log(`K616: per-key block written (${mapped} keys). Writes: ${this.writeCount} (auto ${this.autoWriteCount}/${WRITE_LIMITS.maxPerSession}).`);
 
 			// Show the just-written profile: scene 21 uses profile byte 20 = 1.
-			this.writeConfig(21, 0, intParam(fwBrightness, 4, 0, 4), intParam(fwSpeed, 2, 0, 4), true, true);
+			this.writeConfig(21, 0, intParam(fwBrightness, 4, 0, 4), intParam(fwSpeed, 2, 0, 4), true, true, !auto);
 
 			// Stop auto sync from overwriting the snapshot with config writes.
 			this.perKeyActive = true;
@@ -801,7 +797,7 @@ class K616Protocol {
 			return;
 		}
 
-		if (this.writeCount + 2 > WRITE_LIMITS.maxPerSession) {
+		if (this.autoWriteCount + 2 > WRITE_LIMITS.maxPerSession) {
 			return;
 		}
 
@@ -811,7 +807,7 @@ class K616Protocol {
 
 		this.perKeyRefreshCount++;
 		device.log(`K616: auto per-key refresh ${this.perKeyRefreshCount}/${AUTO_PER_KEY.maxRefreshes} (writes flash, use at your own risk).`);
-		this.doCapturePerKey();
+		this.doCapturePerKey(true);
 	}
 
 	readPalette() {
@@ -866,7 +862,8 @@ class K616Protocol {
 			device.pause(50);
 
 			this.writeCount++;
-			device.log(`K616: palette written (${Math.round(rgb[0])},${Math.round(rgb[1])},${Math.round(rgb[2])}). Writes: ${this.writeCount}/${WRITE_LIMITS.maxPerSession}.`);
+			this.autoWriteCount++;
+			device.log(`K616: palette written (${Math.round(rgb[0])},${Math.round(rgb[1])},${Math.round(rgb[2])}). Writes: ${this.writeCount} (auto ${this.autoWriteCount}/${WRITE_LIMITS.maxPerSession}).`);
 			return true;
 		} catch (error) {
 			device.log(`K616: palette write failed (${error}).`);
@@ -887,7 +884,7 @@ class K616Protocol {
 	 * One config write, enforcing the session budget and the minimum interval.
 	 * Returns true only when the packet was sent.
 	 */
-	writeConfig(sceneId, colorIndex, brightness, speed, silent, force = false) {
+	writeConfig(sceneId, colorIndex, brightness, speed, silent, forceInterval = false, forceBudget = false) {
 		if (!this.configBuffer && !this.readConfig()) {
 			if (!silent) {
 				device.notify("No config", "Could not read the current config; refusing to write blind.", 2);
@@ -895,12 +892,12 @@ class K616Protocol {
 			return false;
 		}
 
-		if (this.writeCount >= WRITE_LIMITS.maxPerSession) {
-			this.logOnce("budget", `K616: write budget (${WRITE_LIMITS.maxPerSession}) exhausted for this session.`);
+		if (!forceBudget && this.autoWriteCount >= WRITE_LIMITS.maxPerSession) {
+			this.logOnce("budget", `K616: auto write budget (${WRITE_LIMITS.maxPerSession}) exhausted for this session.`);
 			if (!silent) {
 				device.notify(
 					"Write budget exhausted",
-					`Limit of ${WRITE_LIMITS.maxPerSession} writes per session reached. Restart SignalRGB to reset it.`,
+					`Auto write limit of ${WRITE_LIMITS.maxPerSession} per session reached. Manual changes still work. Restart SignalRGB to reset it.`,
 					2
 				);
 			}
@@ -909,7 +906,7 @@ class K616Protocol {
 
 		const now = Date.now();
 
-		if (!force && now - this.lastWriteAt < WRITE_LIMITS.minIntervalMs) {
+		if (!forceInterval && now - this.lastWriteAt < WRITE_LIMITS.minIntervalMs) {
 			if (!silent) {
 				device.notify(
 					"Too fast",
@@ -942,10 +939,14 @@ class K616Protocol {
 			this.writeCount++;
 			this.lastWriteAt = now;
 
+			if (!forceBudget) {
+				this.autoWriteCount++;
+			}
+
 			device.log(
 				`K616: config written (scene=${sceneId}, color=${COLOR_NAMES[colorIndex]}, `
 				+ `brightness=${brightness}, speed=${speed}${silent ? ", auto" : ""}). `
-				+ `Writes: ${this.writeCount}/${WRITE_LIMITS.maxPerSession}.`
+				+ `Writes: ${this.writeCount} (auto ${this.autoWriteCount}/${WRITE_LIMITS.maxPerSession}).`
 			);
 			return true;
 		} catch (error) {

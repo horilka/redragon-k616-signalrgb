@@ -109,7 +109,7 @@ Todas las escrituras van a flash y consumen un ciclo finito. Las opciones difier
 | Captura per-key (bloque `bc` + config) | 2 por captura | Medio |
 | Auto refresh per-key | 2 cada 30 s, máx. 4 por sesión | Alto |
 
-El plugin limita a **20 escrituras por sesión** y **3 s mínimo** entre escrituras. La opción de auto refresh es la más agresiva porque repite escrituras en bucle.
+El plugin limita las **escrituras automáticas** a **20 por sesión** y **3 s mínimo** entre ellas. Los cambios manuales (botones del panel) se aplican al instante y no consumen esa cuota. La opción de auto refresh es la más agresiva porque repite escrituras en bucle.
 
 **La opción menos riesgosa son las escenas del firmware**: cuestan 1 escritura por cambio y la animación la genera el propio teclado. El color exacto, la captura per-key y el auto refresh escriben más veces (2 por cambio o en bucle).
 
