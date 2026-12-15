@@ -111,6 +111,8 @@ Todas las escrituras van a flash y consumen un ciclo finito. Las opciones difier
 
 El plugin limita a **20 escrituras por sesión** y **3 s mínimo** entre escrituras. La opción de auto refresh es la más agresiva porque repite escrituras en bucle.
 
+**La opción menos riesgosa son las escenas del firmware**: cuestan 1 escritura por cambio y la animación la genera el propio teclado. El color exacto, la captura per-key y el auto refresh escriben más veces (2 por cambio o en bucle).
+
 ⚠️ **Aviso:** no hay garantía de cuántos ciclos soporta la flash de este teclado. Cualquier opción de escritura puede acortar su vida útil o corromper la configuración guardada. Si el teclado deja de responder: desconéctalo, vuelve a conectarlo y usa **Fn + Esc** o **Fn2 + Bloq Mayús** para restaurar de fábrica. Úsalo bajo tu responsabilidad.
 
 ## Créditos

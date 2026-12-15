@@ -17,6 +17,8 @@ Este plugin **escribe en la memoria flash** del teclado. La flash tiene un núme
 - Haz un backup de tu configuración con el software oficial de Redragon antes de escribir.
 - Mantén los límites por defecto (20 escrituras por sesión, mínimo 3 s entre escrituras).
 - **Auto refresh per-key** reescribe la flash cada 30 s. Puede acortar la vida del teclado o corromper su configuración. Úsalo solo si aceptas el riesgo.
+- La opción **menos riesgosa** es usar las **escenas del firmware**: 1 escritura por cambio y la animación la genera el propio teclado. El per-key y el auto refresh escriben muchas más veces.
+- La opción **menos riesgosa** es usar las **escenas del firmware**: 1 escritura por cambio y la animación la genera el propio teclado. El per-key y el auto refresh escriben muchas más veces.
 - Recuperación de fábrica: **Fn + Esc** (mantener) o **Fn2 + Bloq Mayús**.
 - Úsalo bajo tu responsabilidad.
 
@@ -100,6 +102,7 @@ This plugin **writes to the keyboard flash memory**, which has limited write cyc
 
 - Back up your configuration with Redragon's own software before writing.
 - Keep the default limits (20 writes per session, 3 s minimum between writes).
+- The **least risky** option is using **firmware scenes**: 1 write per change and the keyboard animates by itself. Per-key and auto refresh write far more often.
 - Factory recovery: hold **Fn + Esc** (or **Fn2 + Caps Lock**).
 - Use at your own risk.
 
