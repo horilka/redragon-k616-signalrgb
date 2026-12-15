@@ -18,7 +18,11 @@ O con PowerShell:
 powershell -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/horilka/redragon-k616-signalrgb/main/tools/install.ps1 | iex"
 ```
 
-También puedes intentar añadirlo como add-on repo: **Settings → Add-ons → Add** y pega `https://github.com/horilka/redragon-k616-signalrgb`.
+También funciona como **add-on repo** (actualizaciones automáticas):
+
+1. SignalRGB → **Settings → Add-ons → Add**.
+2. Pega `https://github.com/horilka/redragon-k616-signalrgb`.
+3. Acepta y reinicia SignalRGB si lo pide.
 
 ---
 
@@ -121,7 +125,11 @@ Or with PowerShell:
 powershell -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/horilka/redragon-k616-signalrgb/main/tools/install.ps1 | iex"
 ```
 
-You can also try adding it as an add-on repo: **Settings → Add-ons → Add** and paste `https://github.com/horilka/redragon-k616-signalrgb`.
+It also works as an **add-on repo** (automatic updates):
+
+1. SignalRGB → **Settings → Add-ons → Add**.
+2. Paste `https://github.com/horilka/redragon-k616-signalrgb`.
+3. Accept and restart SignalRGB if asked.
 
 ### ⚠️ Safety
 
