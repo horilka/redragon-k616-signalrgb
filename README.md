@@ -104,6 +104,7 @@ Lee `CONTRIBUTING.md`. Para reportar un teclado, abre un issue con el template d
 - Driver userspace del K617 Fizz: `github.com/yourpwnguy/redragon-k617`
 - Mapa de teclas del `Cfg.ini` oficial: gist de `akobashikawa`
 - Documentación de plugins: `docs.signalrgb.com`
+- Otros plugins comunitarios de Redragon: K552 (`iTzMAS/SignalRGB-Redragon-K552`), K557 (`vinemelo/SignalRGB-Redragon-K557-Kala-V2`), K630 (`Mostakim52/redragon-k630-signalrgb-plugin`), K708 (`Hamza-ELAKLY/Redragon-K708-signalrgb-plugin`)
 
 Proyecto independiente, **sin afiliación con Redragon ni con WhirlwindFX/SignalRGB**.
 
@@ -179,6 +180,8 @@ This plugin **writes to the keyboard flash memory**, which has limited write cyc
 ### 📜 Credits
 
 Protocol research by **FizzControl**, the K617 Fizz userspace driver and the SignalRGB community. Not affiliated with Redragon or WhirlwindFX.
+
+Related community plugins for other Redragon keyboards: K552 (`iTzMAS/SignalRGB-Redragon-K552`), K557 (`vinemelo/SignalRGB-Redragon-K557-Kala-V2`), K630 (`Mostakim52/redragon-k630-signalrgb-plugin`), K708 (`Hamza-ELAKLY/Redragon-K708-signalrgb-plugin`).
 
 ---
 
